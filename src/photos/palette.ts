@@ -1,20 +1,22 @@
 /**
- * Background colours picked out of the photos themselves.
- *
- * Five swatches you can tap beat a colour wheel you have to aim at, and a
- * colour lifted from the photos is almost always a better answer than anything
- * chosen from scratch. Runs on the 24px swatch copies made at import, so this
- * is a handful of pixels, not a megabyte.
+ * Background colours picked out of the photos, offered as five swatches to tap. Runs on the 24px
+ * swatch copies made at import, so it reads a handful of pixels rather than a decoded photo.
  */
 import { AlphaType, ColorType } from "@shopify/react-native-skia";
 
-import { loadSkImage } from "../render/images";
-import type { Photo } from "../model/collage";
+import { loadSkImage } from "#/render/images.ts";
+import type { Photo } from "#/model/collage.ts";
 
 /** Bits dropped per channel when bucketing — 5 gives an 8x8x8 histogram. */
 const SHIFT = 5;
 
-type Bucket = { r: number; g: number; b: number; n: number; weight: number };
+interface Bucket {
+  r: number;
+  g: number;
+  b: number;
+  n: number;
+  weight: number;
+}
 
 function hex(r: number, g: number, b: number): string {
   return "#" + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");

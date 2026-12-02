@@ -2,7 +2,9 @@
   "extends": ["@schnau/tsconfig", "expo/tsconfig.base"],
   "compilerOptions": {
     // scripts/ runs on Bun and writes with Bun.write.
-    "types": ["bun"]
+    "types": ["bun"],
+    // Mirrors package.json `imports` for scripts/, because Bun 1.4 doesn't resolve them.
+    "paths": { "#/*": ["./src/*"] }
   },
-  "exclude": ["node_modules", "android", "ios", "dist", "tools/oxlint/anti-slop"]
+  "exclude": ["node_modules", "android", "ios", "dist"]
 }

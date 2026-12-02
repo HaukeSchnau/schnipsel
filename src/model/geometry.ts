@@ -1,10 +1,6 @@
 /**
- * The single source of truth for where things end up on the canvas.
- *
- * The editor preview and the 1080x1920 export both go through these functions,
- * which is what makes "what you see is what you post" true rather than
- * aspirational. Nothing here reads state — pass in a canvas size and you get
- * pixels for that size.
+ * The editor preview and the 1080x1920 export both place layers through these functions, so the
+ * preview matches the posted image. They read no state and return pixels for the canvas size given.
  */
 import {
   CANVAS_SIZES,
@@ -32,12 +28,9 @@ export function margin(collage: Collage, canvas: Size): number {
 }
 
 /**
- * The area layers are positioned within.
- *
- * Expanded by half a gutter so that the half-gutter every layer gives back in
- * `layerRect` cancels out at the edges. That way the outer border is exactly
- * `margin` — zero when the collage is meant to run off the edge — while
- * neighbouring photos still sit a full gutter apart.
+ * The area layers are positioned within, grown by half a gutter so the half gutter each layer gives
+ * back in `layerRect` cancels at the edges. The outer border is then exactly `margin`, zero for a
+ * collage that runs off the edge, while neighbouring photos still sit a full gutter apart.
  */
 export function contentRect(collage: Collage, canvas: Size): Rect {
   const top = collage.respectSafeZone ? canvas.height * SAFE_ZONE.top : 0;
@@ -178,7 +171,7 @@ export function clampCrop(crop: Crop, rect: Rect, imageAspect: number): Crop {
  * A layer reduced to what a hit test needs. Precomputed in JS so the same test
  * can run inside a gesture worklet, where the collage itself is not available.
  */
-export type HitBox = {
+export interface HitBox {
   id: string;
   cx: number;
   cy: number;
@@ -186,7 +179,7 @@ export type HitBox = {
   hh: number;
   sin: number;
   cos: number;
-};
+}
 
 export function layerHitBoxes(collage: Collage, canvas: Size): HitBox[] {
   const content = contentRect(collage, canvas);

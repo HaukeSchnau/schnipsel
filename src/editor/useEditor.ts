@@ -7,11 +7,11 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { emptyCollage, type Collage, type Photo } from "../model/collage";
-import { canvasSize, contentRect } from "../model/geometry";
-import { layersFrom, suggestLayouts, type Suggestion } from "../model/layout";
-import { pruneUnused } from "../photos/import";
-import { loadDraft, saveDraft } from "../storage/draft";
+import { emptyCollage, type Collage, type Photo } from "#/model/collage.ts";
+import { canvasSize, contentRect } from "#/model/geometry.ts";
+import { layersFrom, suggestLayouts, type Suggestion } from "#/model/layout.ts";
+import { pruneUnused } from "#/photos/import.ts";
+import { loadDraft, saveDraft } from "#/storage/draft.ts";
 
 const UNDO_LIMIT = 50;
 

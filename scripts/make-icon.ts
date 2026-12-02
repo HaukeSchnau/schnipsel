@@ -1,24 +1,16 @@
 /**
- * Generates the app icon.
+ * Generates the app icon: paper prints with a white border lying at slight angles, in the editor's
+ * palette. Launchers crop adaptive icons to different shapes and keep only the middle 72 of 108
+ * units, which `reach()` checks. resvg rasterises the SVGs with an explicit font file, because this
+ * machine has no fonts and the splash carries a line of text:
  *
- * The motif is what the app makes: paper prints with a white border, lying on
- * each other at slight angles, in the editor's palette — so the icon and the
- * output belong together.
- *
- * Android adaptive icons crop the foreground to a circle, a squircle or a
- * rounded square depending on the launcher, and only the middle 72 of 108 units
- * are guaranteed to survive. `reach()` checks that, because a clipped corner is
- * the kind of thing you only notice once it is on a phone.
- *
- *   bun scripts/make-icon.ts <output-dir>
- *
- * The SVGs are rasterised separately, because this machine has no fonts of its
- * own and the splash carries a line of text:
- *
- *   FONT=$(nix build nixpkgs#eb-garamond --no-link --print-out-paths)
- *   nix run nixpkgs#resvg -- --use-font-file \
- *     "$FONT/share/fonts/opentype/EBGaramond12-Italic.otf" \
- *     --width 900 out/splash.svg assets/splash-icon.png
+ * ```sh
+ * bun scripts/make-icon.ts <output-dir>
+ * FONT=$(nix build nixpkgs#eb-garamond --no-link --print-out-paths)
+ * nix run nixpkgs#resvg -- --use-font-file \
+ *   "$FONT/share/fonts/opentype/EBGaramond12-Italic.otf" \
+ *   --width 900 out/splash.svg assets/splash-icon.png
+ * ```
  */
 const SIZE = 1024;
 
@@ -29,7 +21,13 @@ const BG = "#17130F";
 const PAPER = "#FBF8F2";
 const PHOTO = ["#C2643F", "#7D8C5C", "#4A6B7C"];
 
-type Print = { cx: number; cy: number; w: number; h: number; angle: number };
+interface Print {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+  angle: number;
+}
 
 const BASE: Print[] = [
   { cx: 430, cy: 396, w: 300, h: 330, angle: -10 },

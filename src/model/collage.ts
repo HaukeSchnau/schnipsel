@@ -1,25 +1,26 @@
 /**
- * Schnipsel's document model.
- *
- * Two decisions shape everything else:
- *
- * 1. Positions are stored *relative* (0..1 of the content area), never in
- *    pixels. The same collage therefore renders to a 1080x1920 story and a
- *    1080x1350 feed post without touching a single layer.
- * 2. A grid is not a mode, it is a generator (see `layout.ts`). Layers always
- *    carry a free frame, so a tidy 3-up can be nudged into something playful
- *    without leaving the grid behind.
+ * Positions are relative to the content area (0..1), never pixels, so one collage renders to a
+ * 1080x1920 story and a 1080x1350 post unchanged. A grid is a generator in `layout.ts`, not a mode,
+ * and layers always keep a free frame, so a tidy grid can be nudged without leaving it.
  */
 
-export type Rect = { x: number; y: number; w: number; h: number };
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
-export type Size = { width: number; height: number };
+export interface Size {
+  width: number;
+  height: number;
+}
 
 /** A layer's box, relative to the content area. `rotation` is in degrees. */
 export type Frame = Rect & { rotation: number };
 
 /** How the photo sits inside its frame. */
-export type Crop = {
+export interface Crop {
   /** `cover` fills the frame, `contain` letterboxes it. Double tap toggles. */
   fit: "cover" | "contain";
   /** Zoom on top of the fitted size. 1 = exactly fitted. */
@@ -27,15 +28,15 @@ export type Crop = {
   /** Pan away from centred, in frame widths / heights. */
   offsetX: number;
   offsetY: number;
-};
+}
 
 /** Array order is stacking order: later layers draw on top. */
-export type Layer = {
+export interface Layer {
   id: string;
   photoId: string;
   frame: Frame;
   crop: Crop;
-};
+}
 
 export type Background =
   | { kind: "color"; color: string }
@@ -44,7 +45,7 @@ export type Background =
 
 export type CanvasPreset = "story" | "post";
 
-export type Collage = {
+export interface Collage {
   id: string;
   layers: Layer[];
   background: Background;
@@ -73,10 +74,10 @@ export type Collage = {
   respectSafeZone: boolean;
   canvas: CanvasPreset;
   updatedAt: number;
-};
+}
 
 /** A photo the app has taken ownership of: downscaled and stored locally. */
-export type Photo = {
+export interface Photo {
   /** Unique per import. Drafts from before the system picker hold MediaLibrary asset ids. */
   id: string;
   /** Working copy in document storage — capped resolution, see photos/import.ts. */
@@ -85,7 +86,7 @@ export type Photo = {
   height: number;
   /** Tiny copy used only for palette extraction. */
   swatchUri: string;
-};
+}
 
 export const CANVAS_SIZES: Record<CanvasPreset, Size> = {
   story: { width: 1080, height: 1920 },
@@ -119,14 +120,9 @@ export function aspectOf(photo: Pick<Photo, "width" | "height">) {
 }
 
 /**
- * Full bleed, hairline gutters, square corners.
- *
- * The first version defaulted to keeping every photo inside the safe zone,
- * which left 29% of the story empty and — worse — made the layout generator
- * plan for a nearly square area instead of 9:16. Rounded corners over wide
- * gutters on a dark surface then finished the job of making the export look
- * like an app screenshot. The safe zone is a guide you switch on when you need
- * it, not the frame everything is built inside.
+ * Full bleed, hairline gutters, square corners. Keeping photos inside the safe zone left 29% of the
+ * story empty and made the layout search plan for a nearly square area, so the safe zone is a guide
+ * to switch on. Rounded corners over wide gutters made exports look like app screenshots.
  */
 export function emptyCollage(id: string): Collage {
   return {

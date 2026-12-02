@@ -1,11 +1,7 @@
 /**
- * The Leuchttisch.
- *
- * Everything is direct manipulation, one-handed, with no mode switcher: tap to
- * select, tap the selected photo again to adjust its crop inside the frame,
- * double tap to switch between filling and fitting. Undo sits in the corner
- * permanently, because with direct manipulation something is always about to
- * get knocked out of place.
+ * The Leuchttisch. Everything is one-handed direct manipulation without modes: tap to select, tap
+ * again to adjust the crop, double tap to toggle fill and fit. Undo stays in the corner, because
+ * direct manipulation keeps knocking something out of place.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -13,7 +9,7 @@ import { Canvas } from "@shopify/react-native-skia";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { runOnJS, useSharedValue } from "react-native-reanimated";
 
-import { swapPhotos, type Collage, type Layer, type Photo } from "../model/collage";
+import { swapPhotos, type Collage, type Layer, type Photo } from "#/model/collage.ts";
 import {
   borderWidth,
   clampCrop,
@@ -27,16 +23,16 @@ import {
   layerRect,
   pickAt,
   rectToFrame,
-} from "../model/geometry";
-import { CollageScene, type LiveTransform } from "../render/CollageScene";
-import { useSkImages } from "../render/images";
-import { renderCollage, saveToGallery } from "../render/export";
-import { shareToInstagramStory } from "../share/instagram";
-import { extractPalette } from "../photos/palette";
-import { snapDelta, SNAP_THRESHOLD_RATIO, type SnapTargets } from "../editor/snapping";
-import { applyStyle, currentStyle, STYLES, STYLE_ORDER } from "../model/styles";
-import { Button, Chip, Slider, tick, Toolbar } from "../ui/controls";
-import { theme } from "../ui/theme";
+} from "#/model/geometry.ts";
+import { CollageScene, type LiveTransform } from "#/render/CollageScene.tsx";
+import { useSkImages } from "#/render/images.ts";
+import { renderCollage, saveToGallery } from "#/render/export.ts";
+import { shareToInstagramStory } from "#/share/instagram.ts";
+import { extractPalette } from "#/photos/palette.ts";
+import { snapDelta, SNAP_THRESHOLD_RATIO, type SnapTargets } from "#/editor/snapping.ts";
+import { applyStyle, currentStyle, STYLES, STYLE_ORDER } from "#/model/styles.ts";
+import { Button, Chip, Slider, tick, Toolbar } from "#/ui/controls.tsx";
+import { theme } from "#/ui/theme.ts";
 
 type Selection = { id: string; mode: "frame" | "crop" } | null;
 
@@ -85,7 +81,6 @@ export function EditorScreen({
 
   // Reads the 24px swatch copies made at import, so this is a few hundred
   // pixels per photo rather than a decode.
-  const photoKey = photos.map((p) => p.id).join("|");
   useEffect(() => {
     if (photos.length === 0) return;
     let cancelled = false;
@@ -96,8 +91,7 @@ export function EditorScreen({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [photoKey]);
+  }, [photos]);
 
   const selectedLayer = collage.layers.find((l) => l.id === selected?.id) ?? null;
   const style = currentStyle(collage);
@@ -224,7 +218,7 @@ export function EditorScreen({
   const finishSwap = useCallback(
     (sourceId: string, targetId: string | null) => {
       setSwap(null);
-      swapTarget.value = null;
+      swapTarget.set(null);
 
       if (!targetId || targetId === sourceId) return;
       tick();
@@ -243,19 +237,18 @@ export function EditorScreen({
       "worklet";
 
       if (!target) return;
-      activeGestures.value += 1;
+      activeGestures.set(activeGestures.value + 1);
 
-      if (!live.value)
-        live.value = { layerId: target.id, mode: target.mode, tx: 0, ty: 0, scale: 1 };
+      if (!live.value) live.set({ layerId: target.id, mode: target.mode, tx: 0, ty: 0, scale: 1 });
     };
 
     const finish = () => {
       "worklet";
-      activeGestures.value = Math.max(0, activeGestures.value - 1);
+      activeGestures.set(Math.max(0, activeGestures.value - 1));
 
       if (activeGestures.value > 0 || !live.value) return;
       const { tx, ty, scale } = live.value;
-      live.value = null;
+      live.set(null);
 
       if (tx !== 0 || ty !== 0 || scale !== 1) runOnJS(commit)({ tx, ty, scale });
     };
@@ -284,7 +277,7 @@ export function EditorScreen({
           );
         }
 
-        live.value = { ...live.value, tx, ty };
+        live.set({ ...live.value, tx, ty });
       })
       .onFinalize(finish);
 
@@ -294,7 +287,7 @@ export function EditorScreen({
         "worklet";
 
         if (!live.value) return;
-        live.value = { ...live.value, scale: e.scale };
+        live.set({ ...live.value, scale: e.scale });
       })
       .onFinalize(finish);
 
@@ -324,8 +317,8 @@ export function EditorScreen({
         const id = pickAt(boxes, e.x, e.y);
 
         if (!id) return;
-        sourceForSwap.value = id;
-        swapTarget.value = id;
+        sourceForSwap.set(id);
+        swapTarget.set(id);
         runOnJS(beginSwap)(id);
       })
       .onUpdate((e) => {
@@ -335,14 +328,14 @@ export function EditorScreen({
         const id = pickAt(boxes, e.x, e.y);
 
         if (id !== swapTarget.value) {
-          swapTarget.value = id;
+          swapTarget.set(id);
           runOnJS(hoverSwap)(id);
         }
       })
       .onFinalize(() => {
         "worklet";
         const source = sourceForSwap.value;
-        sourceForSwap.value = null;
+        sourceForSwap.set(null);
 
         if (source) runOnJS(finishSwap)(source, swapTarget.value);
       });
@@ -379,7 +372,7 @@ export function EditorScreen({
       if (share === "no-instagram") {
         Alert.alert(
           "In der Galerie gespeichert",
-          "Instagram ließ sich nicht öffnen — die Collage liegt aber in deinen Fotos.",
+          "Instagram ließ sich nicht öffnen. Die Collage liegt aber in deinen Fotos.",
         );
       }
     } catch (error) {

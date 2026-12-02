@@ -1,15 +1,12 @@
 /**
- * Loading photos into Skia.
- *
- * `useImage` from react-native-skia is one hook per image, which does not
- * survive a collage whose layer count changes. This loads a whole set instead
- * and hands back a plain lookup, so the scene stays a pure function of props
- * (and therefore renders identically offscreen at export time).
+ * Loads a whole set of photos into Skia, because react-native-skia's `useImage` is one hook per
+ * image and can't follow a changing layer count. It returns a plain lookup, so the scene stays a
+ * pure function of its props and renders the same offscreen at export time.
  */
 import { useEffect, useRef, useState } from "react";
 import { Skia, type SkImage } from "@shopify/react-native-skia";
 
-import type { Photo } from "../model/collage";
+import type { Photo } from "#/model/collage.ts";
 
 export type ImageMap = Record<string, SkImage>;
 

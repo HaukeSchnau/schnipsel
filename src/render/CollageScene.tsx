@@ -1,16 +1,8 @@
 /**
- * The collage, drawn.
- *
- * This component is the whole reason preview and export can't drift apart:
- * the editor puts it in a <Canvas>, the exporter hands the exact same element
- * to Skia's offscreen renderer at 1080x1920, and both walk the same geometry
- * functions. The only difference is the canvas size passed in.
- *
- * Gestures are the one wrinkle. Committing every frame of a pinch to React
- * state would put the JS thread in the middle of the interaction, so a live
- * gesture is applied as a transform read straight off a shared value on the UI
- * thread. It is the identity transform at rest, which is what the exporter
- * sees, so this costs nothing in fidelity.
+ * The editor draws this element in a <Canvas> and the exporter hands the same element to Skia's
+ * offscreen renderer at 1080x1920, so preview and export can't drift apart. A live gesture applies
+ * as a transform read from a UI-thread shared value instead of React state. That transform is the
+ * identity at rest, which is all the exporter sees.
  */
 import type { ReactNode } from "react";
 import {
@@ -27,7 +19,7 @@ import {
 import type { SkImage, Transforms3d } from "@shopify/react-native-skia";
 import { useDerivedValue, type SharedValue } from "react-native-reanimated";
 
-import { SAFE_ZONE, type Collage, type Layer, type Photo, type Size } from "../model/collage";
+import { SAFE_ZONE, type Collage, type Layer, type Photo, type Size } from "#/model/collage.ts";
 import {
   borderWidth,
   contentRect,
@@ -38,7 +30,7 @@ import {
   layerAngle,
   layerRect,
   shadowSpec,
-} from "../model/geometry";
+} from "#/model/geometry.ts";
 import type { ImageMap } from "./images";
 
 /** A gesture in progress. `scale` is relative to the committed state. */
@@ -56,7 +48,7 @@ const IDENTITY: Transforms3d = [];
 /** The paper a print is on. Slightly warm — pure white glares next to photos. */
 const PAPER = "#FBF8F2";
 
-export type CollageSceneProps = {
+export interface CollageSceneProps {
   collage: Collage;
   photos: Record<string, Photo>;
   images: ImageMap;
@@ -68,7 +60,7 @@ export type CollageSceneProps = {
   swap?: { sourceId: string | null; targetId: string | null };
   /** Dims the strips Instagram covers with its own UI. */
   showSafeZone?: boolean;
-};
+}
 
 export function CollageScene({
   collage,
