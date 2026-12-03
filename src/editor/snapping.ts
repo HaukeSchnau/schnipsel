@@ -5,7 +5,10 @@
  * can drag straight past them. That's the difference between "tidy without
  * effort" and "fighting the app".
  */
-export type SnapTargets = { vertical: number[]; horizontal: number[] };
+export interface SnapTargets {
+  vertical: number[];
+  horizontal: number[];
+}
 
 /** How close, in canvas pixels, an edge has to get before it's pulled in. */
 export const SNAP_THRESHOLD_RATIO = 0.022;

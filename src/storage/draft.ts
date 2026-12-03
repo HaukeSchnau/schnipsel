@@ -1,20 +1,17 @@
-/**
- * There is no save button.
- *
- * Every change writes to a draft, and the app opens where she left it. Putting
- * the phone down mid-collage and picking it up after coffee has to be free —
- * "I had something nice and it's gone" is the one failure this app can't
- * afford.
- */
+/** Every change writes a draft and the app reopens it, because there is no save button. */
 import { File, Paths } from "expo-file-system";
 
-import type { Collage, Photo } from "../model/collage";
-import { emptyCollage } from "../model/collage";
+import type { Collage, Photo } from "#/model/collage.ts";
+import { emptyCollage } from "#/model/collage.ts";
 
 const DRAFT_VERSION = 3;
 const draftFile = new File(Paths.document, "draft.json");
 
-export type Draft = { version: number; collage: Collage; photos: Photo[] };
+export interface Draft {
+  version: number;
+  collage: Collage;
+  photos: Photo[];
+}
 
 let pending: ReturnType<typeof setTimeout> | null = null;
 
@@ -60,13 +57,9 @@ export function loadDraft(): { collage: Collage; photos: Photo[] } | null {
 }
 
 /**
- * Brings an older draft up to date. The photos and their arrangement are the
- * work worth keeping; styling fields that did not exist yet get today's
- * defaults.
- *
- * v1 is the exception: its gap/radius/safe-zone values are not a choice anyone
- * made, they are the old card-grid defaults this version exists to get rid of,
- * so the whole look is reset.
+ * Brings an older draft up to date: its photos and arrangement stay, and styling fields that did
+ * not exist yet get today's defaults. v1's gap, radius and safe-zone values were the old card-grid
+ * defaults rather than anyone's choice, so a v1 draft gets the whole look reset.
  */
 function migrate(collage: Collage, version: number): Collage {
   const fresh = emptyCollage(collage.id);

@@ -1,21 +1,13 @@
 /**
- * Taking ownership of the photos.
- *
- * Six 12-megapixel photos decoded at full size is a few hundred megabytes of
- * bitmap, and Android will simply kill the app for it. So every photo is
- * downscaled once on import and the app never touches the original again.
- * 1440px on the long edge is well above what a single tile of a 1080px-wide
- * collage can show, so this costs nothing visually — it just means the editor
- * and the export share one modest set of files.
- *
- * The system picker hands over full-size copies in the cache, metadata and
- * all. The privacy policy promises downscaled copies without metadata, so
- * those copies are deleted as soon as the working copies exist.
+ * Six full-size 12-megapixel decodes get the app killed on Android, so import downscales every
+ * photo once to 1440px on the long edge, more than a tile of a 1080px collage shows. The picker's
+ * full-size cache copies keep their metadata, which the privacy policy promises to drop, so they
+ * are deleted as soon as the working copies exist.
  */
 import { Directory, File, Paths } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
-import type { Photo } from "../model/collage";
+import type { Photo } from "#/model/collage.ts";
 
 /** Long-edge cap for the working copy. */
 const WORK_MAX = 1440;
@@ -60,7 +52,11 @@ async function renderTo(
   return dimensions;
 }
 
-export type PickedPhoto = { uri: string; width: number; height: number };
+export interface PickedPhoto {
+  uri: string;
+  width: number;
+  height: number;
+}
 
 /**
  * Imports the picked photos in the order the picker returned them, which is

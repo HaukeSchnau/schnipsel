@@ -1,13 +1,7 @@
 /**
- * Turning the collage into a file.
- *
- * The same <CollageScene> the editor shows is handed to Skia's offscreen
- * renderer at full story resolution — no view snapshotting, no second drawing
- * path that can quietly disagree with the preview.
- *
- * JPEG at q90: Instagram re-compresses whatever it gets, so PNG would only buy
- * a bigger file. (That changes if we ever ship the collage as a transparent
- * sticker layer instead of a background — see notes/schnipsel.md.)
+ * Renders the same <CollageScene> the editor shows with Skia's offscreen renderer at full story
+ * resolution, so the export can't disagree with the preview. JPEG at q90, because Instagram
+ * re-compresses whatever it gets and PNG would only make a bigger file.
  */
 import { createElement } from "react";
 import { Platform } from "react-native";
@@ -16,13 +10,17 @@ import { File, Paths } from "expo-file-system";
 import { Asset, requestPermissionsAsync } from "expo-media-library";
 
 import { CollageScene } from "./CollageScene";
-import { canvasSize } from "../model/geometry";
-import type { Collage, Photo } from "../model/collage";
+import { canvasSize } from "#/model/geometry.ts";
+import type { Collage, Photo } from "#/model/collage.ts";
 import type { ImageMap } from "./images";
 
 const JPEG_QUALITY = 90;
 
-export type ExportResult = { uri: string; width: number; height: number };
+export interface ExportResult {
+  uri: string;
+  width: number;
+  height: number;
+}
 
 export async function renderCollage(
   collage: Collage,

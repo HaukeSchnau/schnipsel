@@ -1,21 +1,17 @@
 /**
- * Choosing the photos.
- *
- * The system photo picker does the choosing, so the app only ever sees the
- * photos the user hands it and needs no access to the library. Layouts fill
- * their slots in the order photos were tapped; the picker numbers its picks
- * where Android supports ordered selection, and elsewhere a long press in the
- * editor swaps any two photos.
+ * The system photo picker does the choosing, so the app sees only the photos it is handed and needs
+ * no library access. Layouts fill their slots in tap order. The picker numbers picks where Android
+ * supports ordered selection, and elsewhere a long press in the editor swaps two photos.
  */
 import { useCallback, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { launchImageLibraryAsync } from "expo-image-picker";
 
-import { importPhotos } from "../photos/import";
-import type { Photo } from "../model/collage";
-import { Button } from "../ui/controls";
-import { PrivacyLink } from "../ui/PrivacyLink";
-import { theme } from "../ui/theme";
+import { importPhotos } from "#/photos/import.ts";
+import type { Photo } from "#/model/collage.ts";
+import { Button } from "#/ui/controls.tsx";
+import { PrivacyLink } from "#/ui/PrivacyLink.tsx";
+import { theme } from "#/ui/theme.ts";
 
 /** Above this the layout generator falls back to a plain grid, so we stop here. */
 const MAX_SELECTION = 9;

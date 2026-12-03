@@ -1,31 +1,20 @@
 /**
- * Layout recipes and the generator that picks one.
- *
- * Instagram drops every photo into identical squares and crops whatever sticks
- * out. We do the opposite: each recipe's slots have their own aspect ratios,
- * and we search for the recipe *and* the photo-to-slot assignment that requires
- * the least cropping. Two portraits and a landscape get a wide slot on top and
- * two tall ones underneath, without anyone choosing that.
- *
- * The recipes deliberately are not all even tilings. A grid of equal cells is
- * the safest possible fit and the dullest possible picture, so most counts also
- * offer a layout with one dominant photo — and the search gets a small nudge
- * towards those when the crop cost is close.
+ * Each recipe's slots have their own aspect ratios, and the search picks the recipe and the
+ * photo-to-slot assignment that crop least. Most photo counts also offer a layout with one dominant
+ * photo, which the search favours when crop costs are close, because a grid of equal cells is the
+ * safest fit and the dullest picture.
  */
 import { DEFAULT_CROP, type Layer, type Rect } from "./collage";
 
-export type Recipe = {
+export interface Recipe {
   id: string;
   slots: Rect[];
   /**
-   * Slots overlap instead of tiling. Only offered when photos have a paper
-   * border and a shadow: with flat opaque rectangles an overlap is invisible
-   * (the covered part is simply gone), so it renders as a plain split with
-   * stray slivers of background that read as misalignment. Give each photo a
-   * visible edge and the same arrangement reads as prints lying on each other.
+   * Slots overlap instead of tiling. Offered only when photos have a paper border and a shadow,
+   * because flat opaque rectangles hide the overlap and read as a misaligned split.
    */
   overlapping?: boolean;
-};
+}
 
 const UNIT: Rect = { x: 0, y: 0, w: 1, h: 1 };
 
@@ -187,7 +176,7 @@ export const RECIPES: Recipe[] = (() => {
   ];
 })();
 
-export type Suggestion = {
+export interface Suggestion {
   recipe: Recipe;
   /** `assignment[slotIndex]` is the index of the photo that goes in that slot. */
   assignment: number[];
@@ -195,16 +184,12 @@ export type Suggestion = {
   cropCost: number;
   /** What suggestions are actually ranked by: crop cost less a hierarchy nudge. */
   score: number;
-};
+}
 
 /**
- * How badly a photo has to be cropped to fill a slot. 0 = perfect fit.
- *
- * The log ratio *is* the crop: a photo in a slot keeps
- * `min(a, b) / max(a, b)` of itself, which is `exp(-|ln(a/b)|)`. Squaring it
- * before summing is what stops the search from sacrificing one photo to a
- * badly-shaped slot just because another one landed perfectly — across a
- * collage, evenly-cropped photos look considered and one mangled photo doesn't.
+ * How badly a photo has to be cropped to fill a slot, 0 for a perfect fit. A photo keeps
+ * `min(a, b) / max(a, b)` of itself, which is `exp(-|ln(a/b)|)`, so the log ratio is the crop.
+ * Squaring it stops the search from mangling one photo because another one fits perfectly.
  */
 function mismatch(photoAspect: number, slotAspect: number): number {
   const loss = Math.log(photoAspect / slotAspect);

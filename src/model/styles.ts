@@ -1,11 +1,7 @@
 /**
- * Four looks, one tap each.
- *
- * The first version shipped only raw sliders, which meant the default values
- * *were* the design — and the defaults were a card grid: wide gutters, 32px
- * rounded corners, dark surface. That reads as an Android app, not as a
- * collage. Presets let the look be chosen by eye instead of by guessing at
- * numbers, and every one of them starts from square corners.
+ * Four looks, one tap each, so the look is chosen by eye rather than by slider values. Every one
+ * starts from square corners, because the old defaults of wide gutters, 32px rounded corners and a
+ * dark surface read as an Android app rather than a collage.
  */
 import type { Collage } from "./collage";
 
@@ -14,14 +10,14 @@ export type StyleName = "randlos" | "kante" | "passepartout" | "abzuege" | "schu
 /** Warm off-white. Pure #FFF reads as a blown-out highlight next to photos. */
 const PAPER = "#F3EDE3";
 
-type Style = {
+interface Style {
   label: string;
   /** What it's for, in the one line that fits under a chip. */
   hint: string;
   settings: Pick<Collage, "gap" | "margin" | "radius" | "border" | "shadow" | "scatter"> & {
     background: Collage["background"];
   };
-};
+}
 
 export const STYLES: Record<StyleName, Style> = {
   randlos: {

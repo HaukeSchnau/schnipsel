@@ -15,7 +15,7 @@ import { EditorScreen } from "./src/screens/EditorScreen";
 import { PickerScreen } from "./src/screens/PickerScreen";
 import { theme } from "./src/ui/theme";
 
-export default function App() {
+export function App() {
   const editor = useEditor();
   const [picking, setPicking] = useState(false);
   // A collage worth editing: one with at least one photo on it.

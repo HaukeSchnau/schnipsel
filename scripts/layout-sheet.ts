@@ -1,13 +1,12 @@
 /**
- * Renders the layout catalogue to SVG, using the app's own geometry functions.
+ * Renders the layout catalogue to SVG through the app's own geometry, to judge compositions without
+ * building an APK. It shows the slots, not how photos read inside them.
  *
- * The whole point is to be able to judge how the layouts look without waiting
- * on an APK: the collage skeleton is pure maths, so it draws fine here. What it
- * can't show is how photos read inside the slots — only the composition.
- *
- *   bun scripts/layout-sheet.ts <output-dir>
+ * ```sh
+ * bun scripts/layout-sheet.ts <output-dir>
+ * ```
  */
-import { emptyCollage, type Collage, type Layer, type Size } from "../src/model/collage";
+import { emptyCollage, type Collage, type Layer, type Size } from "#/model/collage.ts";
 import {
   borderWidth,
   contentRect,
@@ -17,9 +16,9 @@ import {
   layerAngle,
   layerRect,
   shadowSpec,
-} from "../src/model/geometry";
-import { RECIPES, layersFrom, suggestLayouts } from "../src/model/layout";
-import { applyStyle, STYLES, STYLE_ORDER, type StyleName } from "../src/model/styles";
+} from "#/model/geometry.ts";
+import { RECIPES, layersFrom, suggestLayouts, type Recipe } from "#/model/layout.ts";
+import { applyStyle, STYLES, STYLE_ORDER, type StyleName } from "#/model/styles.ts";
 
 const STORY: Size = { width: 1080, height: 1920 };
 const SCALE = 0.15;
@@ -29,13 +28,9 @@ const PAPER = "#FBF8F2";
 
 const ink = (i: number) => INK[i % INK.length] ?? PAPER;
 
-function layersFromRecipe(recipeId: string): Layer[] {
-  const recipe = RECIPES.find((r) => r.id === recipeId);
-
-  if (!recipe) throw new Error(`No recipe ${recipeId}`);
-
+function layersFromRecipe(recipe: Recipe): Layer[] {
   return recipe.slots.map((slot, i) => ({
-    id: `${recipeId}:${i}`,
+    id: `${recipe.id}:${i}`,
     photoId: `p${i}`,
     frame: { ...slot, rotation: 0 },
     crop: { fit: "cover" as const, scale: 1, offsetX: 0, offsetY: 0 },
@@ -159,7 +154,7 @@ const recipeSections = RECIPES.map((recipe) => {
 
   const collage = {
     ...applyStyle(emptyCollage("sheet"), style),
-    layers: layersFromRecipe(recipe.id),
+    layers: layersFromRecipe(recipe),
   };
 
   return tile(
@@ -172,7 +167,7 @@ const recipeSections = RECIPES.map((recipe) => {
 const html = `<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Schnipsel — Layouts</title>
+<title>Schnipsel-Layouts</title>
 <style>
   :root { color-scheme: light; }
   body { margin: 0 auto; padding: 2rem 1rem 4rem; max-width: 60rem;
@@ -190,11 +185,11 @@ const html = `<!DOCTYPE html>
   figcaption b { display: block; }
   figcaption span { color: #7a7264; }
 </style></head><body>
-<h1>Schnipsel — Layouts</h1>
+<h1>Schnipsel-Layouts</h1>
 <p class="lead">Gerendert mit denselben Geometriefunktionen wie die App. Story-Format 1080×1920.</p>
 
 <h2>Die fünf Stile</h2>
-<p class="note">Gleiche vier Bilder, nur andere Fugen, Ränder und Schatten. Ab „Abzüge“ bekommt jedes Bild eine Papierkante — erst dadurch liest sich ein gedrehtes oder überlapptes Bild als Abzug statt als schiefes Raster.</p>
+<p class="note">Gleiche vier Bilder, nur andere Fugen, Ränder und Schatten. Ab „Abzüge“ bekommt jedes Bild eine Papierkante. Erst dadurch liest sich ein gedrehtes oder überlapptes Bild als Abzug statt als schiefes Raster.</p>
 <div class="grid">${styleSections}</div>
 
 <h2>Was der Generator wählt</h2>
