@@ -11,13 +11,7 @@ export default defineConfig({
   lint: {
     extends: [Preset.base(), Preset.react({ files: app }), Preset.expo({ files: app })],
     ignorePatterns: [...Preset.ignorePatterns],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
-      "vite-plus/prefer-vite-plus-imports": "error",
-
-      // Gesture Handler wants its side-effect import first in the entry file.
-      "import/no-unassigned-import": ["error", { allow: ["react-native-gesture-handler"] }],
-
       // The editor restores the saved draft in an effect on mount. 1 finding.
       // https://oxc.rs/docs/guide/usage/linter/rules/react/set-state-in-effect.html
       "react/set-state-in-effect": "off",
