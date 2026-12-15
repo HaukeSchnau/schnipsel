@@ -1,13 +1,8 @@
-# Bun installs the dependencies, so only Node comes from the SDK; its pnpm is the one a pnpm
-# lockfile names, and there is none.
+# `sdk` is the projects-sdk source. bun.lock makes its toolchain Bun and Node; Expo CLI and Metro
+# need the real Node.
 { pkgs, sdk }:
-{
-  inherit
-    (import "${sdk}/lib/toolchain.nix" {
-      inherit pkgs;
-      root = ../.;
-    })
-    nodejs
-    ;
-  inherit (pkgs) bun;
+import "${sdk}/lib/toolchain.nix" {
+  inherit pkgs;
+  root = ../.;
+  realNode = true;
 }

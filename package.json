@@ -43,9 +43,6 @@
     "tsrs": "7.1.0-rc.1",
     "vite-plus": "1.10.0"
   },
-  "engines": {
-    "node": ">=26"
-  },
   "trustedDependencies": [
     "@shopify/react-native-skia"
   ]
