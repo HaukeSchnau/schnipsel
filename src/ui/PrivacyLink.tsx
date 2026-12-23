@@ -1,7 +1,6 @@
 /**
  * Google Play wants the privacy policy reachable inside the app, not only in
- * the store listing. The policy is PRIVACY.md on the public GitHub mirror,
- * because git.schnau.dev is only reachable on the Tailnet.
+ * the store listing. The policy is PRIVACY.md on the public GitHub mirror.
  */
 import { Linking, Pressable, StyleSheet, Text } from "react-native";
 
